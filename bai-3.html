@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 3 · Viết Prompt hiệu quả</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ===== Reset ===== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body, h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+    img { max-width: 100%; height: auto; display: block; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ===== Tokens ===== */
+    :root {
+      --bg:        #ffffff;
+      --surface:   #ffffff;
+      --text:      #1a1a1a;
+      --muted:     #6b7280;
+      --border:    #e5e7eb;
+      --accent:    #4a6b57;
+      --accent-2:  #3d5a48;
+      --tint:      #eaf0ec;
+      --radius:    14px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 8px 24px rgba(0,0,0,0.06);
+      --ease:      cubic-bezier(0.2, 0.7, 0.2, 1);
+      --container: 1080px;
+      --gutter:    clamp(1rem, 4vw, 2.5rem);
+    }
+
+    /* ===== Base ===== */
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+                   Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: #ffffff;
+      margin: 0;
+      padding: 0.5rem 0;
+      line-height: 1.6;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    h1, h2, h3, h4 { font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; color: var(--text); }
+    p { color: #2a2a2a; }
+
+    /* ===== Layout utilities ===== */
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+    .section-head {
+      max-width: 720px;
+      margin-bottom: clamp(1.5rem, 4vw, 2.25rem);
+    }
+    .section-head h2 {
+      font-size: clamp(1.65rem, 3.2vw, 2.25rem);
+      margin-bottom: 0.75rem;
+    }
+    .section-head p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 60ch;
+    }
+
+    /* ===== Compare grid ===== */
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+    @media (min-width: 720px) {
+      .compare { grid-template-columns: 1fr 1fr; }
+    }
+    .prompt-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(1.25rem, 3vw, 1.75rem);
+      box-shadow: var(--shadow-sm);
+      transition: transform 250ms var(--ease), box-shadow 250ms var(--ease);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .prompt-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .prompt-card.improved {
+      border-left: 3px solid var(--accent);
+      background: linear-gradient(180deg, var(--tint) 0%, var(--surface) 30%);
+    }
+    .prompt-card .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .prompt-card.improved .tag { color: var(--accent); }
+    .prompt-card h3 { font-size: 1.05rem; }
+    .prompt-card pre {
+      margin: 0;
+      padding: 1rem;
+      background: #f6f7f6;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: #2a2a2a;
+    }
+    .prompt-card p { color: var(--muted); font-size: 0.95rem; }
+
+    /* ===== AI output ===== */
+    .ai-output {
+      margin-top: 1.5rem;
+      padding: clamp(1.25rem, 3vw, 1.75rem);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+    .ai-output .tag {
+      color: var(--accent);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .ai-output h3 { font-size: 1.05rem; margin: 0.5rem 0 0.75rem; }
+    .ai-output .body { font-size: 0.95rem; color: #2a2a2a; }
+    .ai-output .body p + p { margin-top: 0.9rem; }
+    .ai-output code {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--tint);
+      color: var(--accent-2);
+      padding: 0.08em 0.4em;
+      border-radius: 4px;
+    }
+
+    /* ===== Reveal ===== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 600ms var(--ease), transform 600ms var(--ease);
+    }
+    .reveal.in-view { opacity: 1; transform: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <section class="reveal">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Bài 3</span>
+        <h2>Viết Prompt hiệu quả</h2>
+        <p>So sánh prompt ban đầu và prompt đã cải tiến để thấy rõ tác động của cách đặt câu hỏi.</p>
+      </div>
+
+      <div class="compare">
+        <div class="prompt-card">
+          <span class="tag">Prompt ban đầu</span>
+          <h3>Mức độ cơ bản</h3>
+<pre>Giải thích nguyên lý bất định Heisenberg là gì.</pre>
+          <p>
+            Đánh giá: AI copy y hệt giọng văn của Wikipedia, sử dụng quá nhiều từ ngữ chuyên ngành (động lượng, hàm sóng) khiến người đọc bị rối.
+          </p>
+        </div>
+
+        <div class="prompt-card improved">
+          <span class="tag">Prompt cải tiến</span>
+          <h3>Áp dụng kỹ thuật Chain-of-Thought</h3>
+<pre>Sử dụng kỹ thuật Chain-of-Thought (Tư duy từng bước). Hãy giải thích Nguyên lý bất định Heisenberg theo các bước sau:
+
+- Bước 1: Giải thích khái niệm bằng ngôn ngữ đời thường cho học sinh cấp 3.
+- Bước 2: Đưa ra một ví dụ so sánh sự khác biệt giữa việc chụp ảnh một chiếc ô tô đang chạy và việc đo vị trí một electron.
+- Bước 3: Nêu công thức ΔxΔp ≥ h/4π và giải thích.</pre>
+          <p>
+            Đánh giá (Tối ưu nhất): Cấu trúc từng bước ép AI phải suy luận logic. Ví dụ về "chiếc ô tô" cực kỳ đắt giá, giúp người học nhận ra bản chất sự bất định ở cấp độ vi mô khác vĩ mô như thế nào.
+          </p>
+        </div>
+      </div>
+
+      <div class="ai-output">
+        <span class="tag">Kết quả từ AI</span>
+        <h3>Output sau khi dùng prompt cải tiến</h3>
+        <div class="body">
+          <p><strong>Bước 1:</strong> Khái niệm cốt lõi: Bạn không thể đồng thời biết chính xác cả vị trí và tốc độ của một hạt (như electron). Nếu bạn đo vị trí càng chính xác, bạn càng làm thay đổi tốc độ của nó, và ngược lại.</p>
+          <p><strong>Bước 2:</strong> Hãy tưởng tượng bạn chụp ảnh một chiếc ô tô đang chạy trên cao tốc. Nếu bạn dùng tốc độ màn trập nhanh, bạn có được bức ảnh ô tô sắc nét (biết rõ vị trí), nhưng chiếc xe trông như đang đứng yên (không biết tốc độ). Ở thế giới vi mô, điều này còn khắc nghiệt hơn: bản thân việc "nhìn" vào electron bằng ánh sáng đã truyền cho nó một năng lượng làm thay đổi quỹ đạo của nó.</p>
+          <p><strong>Bước 3:</strong> Công thức: <code>Δx.Δp ≥ h/4π</code>. Trong đó <code>Δx</code> là sai số vị trí, <code>Δp</code> là sai số động lượng (liên quan đến tốc độ), và <code>h</code> là hằng số Planck. Tích của hai sai số này luôn lớn hơn một hằng số, nghĩa là chúng không thể cùng bằng 0 (không thể chính xác tuyệt đối cùng lúc).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      var els = document.querySelectorAll('.reveal');
+      if (!('IntersectionObserver' in window)) {
+        els.forEach(function (el) { el.classList.add('in-view'); });
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+      els.forEach(function (el) { io.observe(el); });
+    })();
+  </script>
+</body>
+</html>
